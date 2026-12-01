@@ -1,5 +1,6 @@
 mod utils;
 mod xmas_2025;
+mod xmas_2026;
 use std::fmt::Display;
 
 use anyhow::{Result, bail};
@@ -61,6 +62,7 @@ fn main() -> Result<()> {
     let cli = Cli::parse();
     let res = match cli.year {
         2025 => xmas_2025::run(&cli.command, cli.second, cli.test)?,
+        2026 => xmas_2026::run(&cli.command, cli.second, cli.test)?,
         year => bail!("year {year} not implemented"),
     };
     println!("{:?}: {}", cli.command, res);

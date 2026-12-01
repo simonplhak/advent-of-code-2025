@@ -1,5 +1,7 @@
 use anyhow::Result;
+use std::collections::HashMap;
 use std::fmt::{self, Display};
+use std::hash::Hash;
 use std::mem;
 use std::{fs, path::Path};
 
@@ -187,6 +189,7 @@ impl RangedBinaryTree {
         self.right.is_none()
     }
 
+    #[cfg(test)]
     pub fn total(&self) -> usize {
         assert!(self.value.end >= self.value.start);
         if let Some(left) = &self.left {
@@ -264,6 +267,46 @@ impl RangedBinaryTree {
         }
 
         Ok(())
+    }
+}
+
+pub struct CountMap<K> {
+    map: HashMap<K, usize>,
+}
+
+impl<K: Eq + Hash> CountMap<K> {
+    pub fn new() -> Self {
+        Self {
+            map: HashMap::new(),
+        }
+    }
+
+    pub fn insert(&mut self, key: K) {
+        *self.map.entry(key).or_insert(0) += 1;
+    }
+
+    pub fn get_k_top(&self, k: usize) -> Vec<(&K, usize)> {
+        let mut entries: Vec<(&K, usize)> =
+            self.map.iter().map(|(key, &count)| (key, count)).collect();
+        entries.sort_unstable_by_key(|a| std::cmp::Reverse(a.1));
+        entries.truncate(k);
+        entries
+    }
+
+    pub fn get_k_min(&self, k: usize) -> Vec<(&K, usize)> {
+        let mut entries: Vec<(&K, usize)> =
+            self.map.iter().map(|(key, &count)| (key, count)).collect();
+        entries.sort_unstable_by_key(|a| a.1);
+        entries.truncate(k);
+        entries
+    }
+
+    pub fn from_iter<T: IntoIterator<Item = K>>(iter: T) -> Self {
+        let mut x = Self::new();
+        for key in iter {
+            x.insert(key);
+        }
+        x
     }
 }
 
