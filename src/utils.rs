@@ -271,7 +271,7 @@ impl RangedBinaryTree {
 }
 
 pub struct CountMap<K> {
-    map: HashMap<K, usize>,
+    pub map: HashMap<K, usize>,
 }
 
 impl<K: Eq + Hash> CountMap<K> {
@@ -307,6 +307,10 @@ impl<K: Eq + Hash> CountMap<K> {
             x.insert(key);
         }
         x
+    }
+
+    pub fn remove(&mut self, key: &K) -> Option<usize> {
+        self.map.remove(key)
     }
 }
 
